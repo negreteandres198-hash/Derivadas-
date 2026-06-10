@@ -1,0 +1,372 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Derivadas</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:#0f0f0f;
+    color:white;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.contenedor{
+    width:100%;
+    max-width:900px;
+    background:#181818;
+    border:2px solid white;
+    border-radius:20px;
+    padding:30px;
+    box-shadow:0 0 25px rgba(255,255,255,.15);
+}
+
+h1{
+    text-align:center;
+    font-size:42px;
+    margin-bottom:10px;
+}
+
+.autor{
+    text-align:center;
+    color:#bdbdbd;
+    margin-bottom:25px;
+}
+
+input{
+    width:100%;
+    padding:15px;
+    font-size:22px;
+    border:none;
+    border-radius:12px;
+    background:black;
+    color:white;
+    border:2px solid white;
+    margin-bottom:15px;
+}
+
+.botones-principales{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.botones-principales button{
+    width:180px;
+}
+
+button{
+    background:black;
+    color:white;
+    border:2px solid white;
+    border-radius:10px;
+    cursor:pointer;
+    transition:.3s;
+    font-size:18px;
+    font-weight:bold;
+    padding:12px;
+}
+
+button:hover{
+    background:white;
+    color:black;
+}
+
+h2{
+    text-align:center;
+    margin-bottom:15px;
+}
+
+.teclado{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:10px;
+}
+
+.teclado button{
+    height:60px;
+}
+
+#resultado{
+    margin-top:25px;
+    background:black;
+    border:2px solid white;
+    border-radius:15px;
+    padding:20px;
+    min-height:100px;
+    font-size:24px;
+    font-weight:bold;
+    word-wrap:break-word;
+}
+
+@media(max-width:700px){
+
+.teclado{
+    grid-template-columns:repeat(3,1fr);
+}
+
+h1{
+    font-size:30px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+<h1>🧮 Calculadora de Derivadas</h1>
+
+<p class="autor">
+Hecho por Andrés Negrete Grimaldo 6-B
+</p>
+
+<input
+type="text"
+id="funcion"
+placeholder="Ejemplo: 3x^2 + sen(x) - 2cos(x) + 5"
+>
+
+<div class="botones-principales">
+<button onclick="derivar()">Derivar</button>
+<button onclick="limpiar()">Limpiar</button>
+</div>
+
+<h2>⌨️ Teclado Matemático</h2>
+
+<div class="teclado">
+
+<button onclick="agregar('x')">x</button>
+<button onclick="agregar('^')">^</button>
+<button onclick="agregar('+')">+</button>
+<button onclick="agregar('-')">−</button>
+<button onclick="agregar('*')">×</button>
+
+<button onclick="agregar('sen(x)')">sen</button>
+<button onclick="agregar('cos(x)')">cos</button>
+<button onclick="agregar('tan(x)')">tan</button>
+<button onclick="agregar('(')">(</button>
+<button onclick="agregar(')')">)</button>
+
+<button onclick="agregar('1')">1</button>
+<button onclick="agregar('2')">2</button>
+<button onclick="agregar('3')">3</button>
+<button onclick="agregar('4')">4</button>
+<button onclick="agregar('5')">5</button>
+
+<button onclick="agregar('6')">6</button>
+<button onclick="agregar('7')">7</button>
+<button onclick="agregar('8')">8</button>
+<button onclick="agregar('9')">9</button>
+<button onclick="agregar('0')">0</button>
+
+</div>
+
+<div id="resultado">
+Resultado aparecerá aquí...
+</div>
+
+</div>
+
+<script>
+
+function agregar(valor){
+    document.getElementById("funcion").value += valor;
+}
+
+function limpiar(){
+    document.getElementById("funcion").value="";
+    document.getElementById("resultado").innerHTML=
+    "Resultado aparecerá aquí...";
+}
+
+function derivar(){
+
+    let expr = document.getElementById("funcion").value.trim();
+
+    if(expr===""){
+        document.getElementById("resultado").innerHTML=
+        "Ingresa una función.";
+        return;
+    }
+
+    expr = expr.replace(/-/g,'+-');
+
+    let terminos = expr.split('+').filter(
+        t => t.trim()!==""
+    );
+
+    let resultado=[];
+
+    terminos.forEach(t=>{
+
+        t=t.trim();
+
+        // ax^n
+
+        let potencia=t.match(
+        /^([+-]?\d*)x\^(\d+)$/
+        );
+
+        if(potencia){
+
+            let a=potencia[1];
+
+            if(a==="" || a==="+")
+                a=1;
+
+            if(a==="-" )
+                a=-1;
+
+            a=parseFloat(a);
+
+            let n=parseFloat(potencia[2]);
+
+            let nuevoCoef=a*n;
+            let nuevoExp=n-1;
+
+            if(nuevoExp===1)
+                resultado.push(
+                `${nuevoCoef}x`
+                );
+
+            else if(nuevoExp===0)
+                resultado.push(
+                `${nuevoCoef}`
+                );
+
+            else
+                resultado.push(
+                `${nuevoCoef}x^${nuevoExp}`
+                );
+
+            return;
+        }
+
+        // ax
+
+        let lineal=t.match(
+        /^([+-]?\d*)x$/
+        );
+
+        if(lineal){
+
+            let a=lineal[1];
+
+            if(a==="" || a==="+")
+                a=1;
+
+            if(a==="-" )
+                a=-1;
+
+            resultado.push(`${a}`);
+
+            return;
+        }
+
+        // sen(x)
+
+        if(t==="sen(x)"){
+            resultado.push("cos(x)");
+            return;
+        }
+
+        // cos(x)
+
+        if(t==="cos(x)"){
+            resultado.push("-sen(x)");
+            return;
+        }
+
+        // tan(x)
+
+        if(t==="tan(x)"){
+            resultado.push("sec²(x)");
+            return;
+        }
+
+        // coeficiente sen
+
+        let sen=t.match(
+        /^([+-]?\d+)sen\(x\)$/
+        );
+
+        if(sen){
+
+            resultado.push(
+            `${sen[1]}cos(x)`
+            );
+
+            return;
+        }
+
+        // coeficiente cos
+
+        let cos=t.match(
+        /^([+-]?\d+)cos\(x\)$/
+        );
+
+        if(cos){
+
+            resultado.push(
+            `${-parseFloat(cos[1])}sen(x)`
+            );
+
+            return;
+        }
+
+        // coeficiente tan
+
+        let tan=t.match(
+        /^([+-]?\d+)tan\(x\)$/
+        );
+
+        if(tan){
+
+            resultado.push(
+            `${tan[1]}sec²(x)`
+            );
+
+            return;
+        }
+
+        // constante
+
+        if(!isNaN(t)){
+
+            resultado.push("0");
+
+            return;
+        }
+
+        resultado.push(
+        `No reconocido: ${t}`
+        );
+
+    });
+
+    document.getElementById("resultado").innerHTML =
+    "<b>Derivada:</b><br><br>" +
+    resultado.join(" + ");
+}
+
+</script>
+
+</body>
+</html>
